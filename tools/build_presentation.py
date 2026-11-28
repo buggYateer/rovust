@@ -268,6 +268,32 @@ def write_pdf(pngs: list[str]):
     print("pdf:", os.path.relpath(out, ROOT), f"{os.path.getsize(out) / 1e6:.1f} MB")
 
 
+def click_toggles_pause(slide):
+    """A click on the video pauses it and the next click resumes it where it stopped, the way
+    PowerPoint sets up a video it inserts itself ("When Clicked On"). python-pptx only adds the
+    media node, so without this a click after a pause starts the video again from the beginning."""
+    from lxml import etree
+    P = "http://schemas.openxmlformats.org/presentationml/2006/main"
+    root = slide._element.find(f"{{{P}}}timing/{{{P}}}tnLst/{{{P}}}par/{{{P}}}cTn/{{{P}}}childTnLst")
+    if root is None:
+        return
+    video = root.find(f"{{{P}}}video")
+    spid = video.find(f".//{{{P}}}spTgt").get("spid")
+    seq = etree.fromstring(f"""<p:seq xmlns:p="{P}" concurrent="1" nextAc="seek">
+<p:cTn id="2" restart="whenNotActive" fill="hold" evtFilter="cancelBubble" nodeType="interactiveSeq">
+<p:stCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cond></p:stCondLst>
+<p:endSync evt="end" delay="0"><p:rtn val="all"/></p:endSync>
+<p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>
+<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>
+<p:par><p:cTn id="5" presetID="2" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="clickEffect">
+<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>
+<p:cmd type="call" cmd="togglePause"><p:cBhvr><p:cTn id="6" dur="1" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:cmd>
+</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>
+<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>""")
+    video.addprevious(seq)
+    video.find(f".//{{{P}}}cTn").set("id", "7")
+
+
 def write_pptx(pngs: list[str], order: list[str], name: str):
     from lxml import etree
     from pptx import Presentation
@@ -301,6 +327,8 @@ def write_pptx(pngs: list[str], order: list[str], name: str):
                 v.set("fullScrn", "1")
         else:
             slide.shapes.add_picture(png, 0, 0, prs.slide_width, prs.slide_height)
+        if video and os.path.exists(video):
+            click_toggles_pause(slide)
         # the next slide pushes the old one out; a part-opening slide comes up from below
         # (python-pptx has no API for transitions: add the element by hand, where the schema
         # wants it: after clrMapOvr, before timing)
