@@ -19,7 +19,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 .cap .why{font-family:var(--ar);font-weight:500;direction:rtl;font-size:clamp(13px,1.6vw,32px);color:#d6e3e9;line-height:1.4;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .cap .note{font-family:var(--ar);direction:rtl;font-size:clamp(11px,1.15vw,22px);color:var(--warn);text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .brand{position:fixed;top:4vh;right:3vw;font-family:var(--mono);font-size:clamp(12px,1.4vw,28px);letter-spacing:.3em;color:var(--muted)}
-.chap{position:fixed;top:4vh;left:3vw;font-family:var(--ar);direction:rtl;font-size:clamp(12px,1.4vw,28px);color:var(--muted)}
+.chap{position:fixed;top:4vh;left:3vw;font-family:var(--ar);font-weight:700;direction:rtl;font-size:clamp(14px,1.75vw,34px);color:#06201c;background:var(--accent);padding:.12em .7em .2em;border-radius:.5em;box-shadow:0 4px 18px rgba(0,0,0,.35);transform-origin:center;white-space:nowrap}
+.chapsub{position:fixed;font-family:var(--ar);font-weight:700;direction:rtl;font-size:clamp(13px,1.7vw,34px);color:var(--ink);opacity:0;transform:translate(-50%,0);text-shadow:0 2px 10px rgba(0,0,0,.8);white-space:nowrap}
 .water{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 30%,rgba(40,140,200,.22),rgba(10,60,110,.42))}
 .title{position:fixed;inset:0;display:grid;place-content:start center;padding-top:14vh;justify-items:center;gap:1.5vh;pointer-events:none}
 .title b{font-family:var(--mono);font-size:clamp(36px,7vw,140px);letter-spacing:.12em;color:var(--accent)}
@@ -34,7 +35,7 @@ body.rec .bar{display:none}
 <body>
 <canvas id="c"></canvas>
 <div class="brand">ROVUST</div>
-<div class="chap" id="chap"></div>
+<div class="chap" id="chap"></div><div class="chapsub" id="chapsub">تحت المية</div>
 <div class="title" id="title"><b>ROVUST</b><span>The rover, inside and outside</span></div>
 <div class="water" id="water"></div>
 <div class="cap" id="cap"><div class="ar" id="capAr"></div><div class="why" id="capWhy"></div><div class="en" id="capEn"></div><div class="note" id="capNote"></div></div>
@@ -322,7 +323,7 @@ const FOCUS = {wheels:["wheels"], spin:["wheels"], w1:["thruster"], w2:["sonar12
 const all = Object.values(parts).flat();
 const fade = (t, a, b, f = .5) => Math.min(ease((t - a) / f), ease((b - t) / f));
 const water = document.getElementById("water"), capWhy = document.getElementById("capWhy"), capAr = document.getElementById("capAr"), capEn = document.getElementById("capEn"), capNote = document.getElementById("capNote");
-const cap = document.getElementById("cap"), chap = document.getElementById("chap"), title = document.getElementById("title");
+const cap = document.getElementById("cap"), chap = document.getElementById("chap"), chapsub = document.getElementById("chapsub"), title = document.getElementById("title");
 let lastBeat = -1;
 function render(t) {
   t = Math.max(0, Math.min(TOTAL - 1e-3, t));
@@ -373,9 +374,22 @@ function render(t) {
   renderer.render(scene, cam);
   // captions
   title.style.opacity = String(fade(t, -1, 5.6, .8));
-  cap.style.opacity = String(b.ar ? fade(t, b.t + .3, b.t + b.d - .1, .45) : 0);
+  // the underwater part opens with its title in the middle of the screen, which then flies to its place
+  const intro = t - BK.w1.t, introOn = intro >= 0 && intro < 2.6;
+  cap.style.opacity = String(b.ar ? fade(t, b.t + (b.k === "w1" ? 2.2 : .3), b.t + b.d - .1, .45) : 0);
   if (i !== lastBeat) { capAr.textContent = b.ar; capWhy.textContent = b.why || ""; capWhy.hidden = !b.why; capEn.textContent = b.en; capNote.textContent = b.note; capNote.hidden = !b.note; chap.textContent = b.chap; lastBeat = i; }
   chap.style.opacity = String(b.chap ? 1 : 0);
+  if (introOn) {
+    const q = ease((intro - 1.5) / 1.0), W = innerWidth, H = innerHeight;
+    // big in the middle: the English word, the Arabic under it; it flies to the corner as the Arabic title
+    const big = intro < 1.5; chap.textContent = big ? "UNDERWATER" : b.chap; chap.style.fontFamily = big ? "var(--mono)" : ""; chap.style.letterSpacing = big ? ".12em" : "";
+    const r = chap.getBoundingClientRect();
+    const w0 = r.width / (parseFloat(chap.dataset.s) || 1), h0 = r.height / (parseFloat(chap.dataset.s) || 1), s = 3 - 2 * q;
+    const cx = W / 2 - w0 / 2, cy = H * .42 - h0 / 2, ex = W * .03, ey = H * .04;
+    chap.style.left = `${cx + (ex - cx) * q}px`; chap.style.top = `${cy + (ey - cy) * q}px`; chap.style.transform = `scale(${s})`; chap.dataset.s = s;
+    chap.style.transformOrigin = q < 1 ? "center" : "left top";
+    chapsub.style.left = `${W / 2}px`; chapsub.style.top = `${H * .42 + h0 * 1.9}px`; chapsub.style.opacity = String(Math.min(ease(intro / .5), 1 - ease((intro - 1.3) / .4)));
+  } else { if (chap.textContent !== b.chap) chap.textContent = b.chap; chap.style.fontFamily = ""; chap.style.letterSpacing = ""; chap.style.left = ""; chap.style.top = ""; chap.style.transform = ""; chap.dataset.s = 1; chapsub.style.opacity = 0; }
 }
 
 // ------------------------------------------------------------------ sizing + player
