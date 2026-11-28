@@ -66,8 +66,10 @@ const BEATS = [
   {k:"imu", d:6, chap:"أماكن السنسورز", ar:"في النص: حساسات الاتجاه. وورا: هوائي الراديو", why:"حساسات الاتجاه عند مركز الجسم، والبوصلة فوق بعيد عن الموتورات", en:"Gyro · Compass · Accel · Radio", note:""},
   {k:"drive", d:6, chap:"بيتحرك", ar:"الجنبين نفس السرعة: مستقيم. جنب أسرع: يلف", en:"v , ω  →  left , right", note:""},
   {k:"w1", d:5, chap:"تحت المية", ar:"تحت المية بيتحوّل: العجل بيتشال وبيبقى مروحتين", why:"نفس الكود بالظبط: المروحتين نفس السرعة يمشي مستقيم، وواحدة أسرع يلف", en:"Wheels → 2 thrusters · same drive code", note:""},
-  {k:"w2", d:6, chap:"تحت المية", ar:"حساسات المسافة والحفر بتتشال، والسونار بيبقى 12 بدل 8", why:"النور مش بيمشي في المية، ومفيش حفرة لأنه عايم. والصوت بيمشي كويس، فالسونار بيزيد", en:"IR, cliff → removed · sonar ×8 → ×12", note:""},
-  {k:"w3", d:6, chap:"تحت المية", ar:"وبدل عدّاد العجل: حساس سرعة من القاع، وحساس ضغط للعمق", why:"والراديو بيبقى مودم صوتي، والإلكترونيات كلها في صندوق مقفول", en:"Encoders → DVL · pressure · acoustic modem · sealed hull", note:"أماكنهم تقديرية"},
+  {k:"w2", d:5, chap:"تحت المية", ar:"حساسات المسافة والحفر بتتشال", why:"النور مش بيمشي في المية، ومفيش حفرة يقع فيها لأنه عايم", en:"IR ×3 · cliff ×6 → removed", note:""},
+  {k:"w3", d:7, chap:"تحت المية", ar:"والسونار بيبقى 12 بدل 8", why:"الصوت بيمشي في المية كويس، فبنعتمد عليه أكتر", en:"Sonar ×8 → ×12", note:""},
+  {k:"w4", d:6, chap:"تحت المية", ar:"بدل عدّاد العجل: حساس سرعة من القاع، وحساس ضغط للعمق", why:"مفيش عجل يتعدّ لفّه، فحساس بيبعت صوت للقاع ويقيس السرعة", en:"Encoders → DVL · pressure sensor", note:"أماكنهم تقديرية"},
+  {k:"w5", d:5, chap:"تحت المية", ar:"والراديو بيبقى مودم صوتي، والإلكترونيات في صندوق مقفول", why:"", en:"Radio → acoustic modem · sealed hull", note:""},
   {k:"end", d:2, chap:"", ar:"", en:"", note:""}
 ];
 { let s = 0; for (const b of BEATS) { b.t = s; s += b.d; } }
@@ -205,7 +207,7 @@ for (let i = 0; i < 12; i++) {                       // the underwater ring: 12 
   s.position.copy(V((R.bodyR + .9) * Math.cos(a), (R.bodyR + .9) * Math.sin(a), R.sonarZ)); s.rotation.order = "YXZ"; s.rotation.y = a; s.rotation.z = Math.PI / 2;
 }
 const dvl = add("dvl", new THREE.Mesh(new THREE.CylinderGeometry(3, 3.6, 2.2, 24), mat(0xe5a84a, {emissive:0x2a1a02}))); dvl.position.copy(V(4, 0, 2.6));
-const pressure = add("pressure", new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 3, 16), mat(0xf08a6e, {emissive:0x3a1408}))); pressure.position.copy(V(-6, 9, R.deckZ + R.deckT + 1.5));
+const pressure = add("pressure", new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 3, 16), mat(0xf08a6e, {emissive:0x3a1408}))); pressure.rotation.x = Math.PI / 2; pressure.position.copy(V(-6, -12.5, 6));
 const modem = add("modem", new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 2.4, 24), mat(0x3cc9b5, {emissive:0x0b3b35}))); modem.position.copy(V(R.antX, 0, R.deckZ + R.deckT + 1.2));
 const hull = add("hull", new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), mat(0x8fd6ff, {roughness:.15, metalness:.1, opacity:.3})));
 hull.position.copy(V(0, 0, 7.5)); hull.userData.base = new THREE.Vector3(17, 6.5, 14);
@@ -299,8 +301,10 @@ function camFor(k, u, pz) {
     case "imu": { const a = -2.3 + u * .06, r = 58 - u * 1.5; return at(Math.cos(a) * r, 52, Math.sin(a) * r, -5, 20, 0); }
     case "drive": return at(rp.x - 85, 70, rp.z - 75, rp.x + 10, 6, rp.z);
     case "w1": { const a = .22 + u * .05, r = 66 - u * 2; return rel(pz, Math.cos(a) * r, 28, Math.sin(a) * r, -3, 12, 0); }
-    case "w2": { const a = .5 + u * .06; return rel(pz, Math.cos(a) * 40, 100, Math.sin(a) * 40, 0, 12, 0); }
-    case "w3": { const a = -.75 + u * .07; return rel(pz, Math.cos(a) * 88, 16, Math.sin(a) * 88, 0, 11, 0); }
+    case "w2": { const s = u * .8; return rel(pz, 58 - s, 30, 34 - s, 14, 14, 0); }
+    case "w3": { const a = -1.1 + Math.min(u, 6.4) * .62; return rel(pz, Math.cos(a) * 52, 30, Math.sin(a) * 52, 0, 15, 0); }
+    case "w4": { const a = .95 + u * .05; return rel(pz, Math.cos(a) * 70, 3, Math.sin(a) * 70, 0, 9, 0); }
+    case "w5": { const a = -2.3 + u * .08; return rel(pz, Math.cos(a) * 66, 44, Math.sin(a) * 66, -4, 11, 0); }
     default: { const a = -2.2 + u * .1; return at(rp.x + Math.cos(a) * 170, 95, rp.z + Math.sin(a) * 170, rp.x, 10, rp.z); }
   }
 }
@@ -318,8 +322,8 @@ function cameraAt(t) {
 }
 
 // ------------------------------------------------------------------ render(t)
-const FADE = {wheels:["wheels"], spin:["wheels"], w1:["thruster"], w2:["sonar", "sonar12"], w3:["dvl", "pressure", "modem", "hull"], xray:["motors", "encoders", "battery"], sonar:["sonar"], ir:["ir"], cliff:["cliff"], bumper:["bumper"], camera:["camera"], imu:["imu", "antenna"]};
-const FOCUS = {wheels:["wheels"], spin:["wheels"], w1:["thruster"], w2:["sonar12"], w3:["dvl", "pressure", "modem"], xray:["motors", "encoders", "battery"], sonar:["sonar"], ir:["ir"], cliff:["cliff"], bumper:["bumper"], camera:["camera"], imu:["imu", "antenna"], drive:["wheels"]};
+const FADE = {wheels:["wheels"], spin:["wheels"], w1:["thruster"], w2:["ir", "cliff"], w3:["sonar", "sonar12"], w4:["dvl", "pressure"], w5:["modem", "hull", "antenna"], xray:["motors", "encoders", "battery"], sonar:["sonar"], ir:["ir"], cliff:["cliff"], bumper:["bumper"], camera:["camera"], imu:["imu", "antenna"]};
+const FOCUS = {wheels:["wheels"], spin:["wheels"], w1:["thruster"], w2:["ir", "cliff"], w3:["sonar12"], w4:["dvl", "pressure"], w5:["modem"], xray:["motors", "encoders", "battery"], sonar:["sonar"], ir:["ir"], cliff:["cliff"], bumper:["bumper"], camera:["camera"], imu:["imu", "antenna"], drive:["wheels"]};
 const all = Object.values(parts).flat();
 const fade = (t, a, b, f = .5) => Math.min(ease((t - a) / f), ease((b - t) / f));
 const water = document.getElementById("water"), capWhy = document.getElementById("capWhy"), capAr = document.getElementById("capAr"), capEn = document.getElementById("capEn"), capNote = document.getElementById("capNote");
@@ -332,7 +336,7 @@ function render(t) {
   for (const w of wheels.L) w.rotation.z = -pz.al;
   for (const w of wheels.R) w.rotation.z = -pz.ar;
   // focus: the part being explained stays solid, everything else fades back
-  const fk = FADE[b.k], d = fk ? fade(t, b.t, b.t + b.d, .7) : 0, low = b.k === "xray" ? .06 : /^w[123]$/.test(b.k) ? .3 : .14;
+  const fk = FADE[b.k], d = fk ? fade(t, b.t, b.t + b.d, .7) : 0, low = b.k === "xray" ? .06 : /^w[1-5]$/.test(b.k) ? .3 : .14;
   for (const m of solid) {
     const on = fk && fk.includes(m.userData.key);
     let o = on ? 1 : 1 - (1 - low) * d;
@@ -349,20 +353,22 @@ function render(t) {
   for (const k of ["sonar", "ir", "cliff", "camera", "imu"]) show(k, BK[k].t, BK[k].t + BK[k].d); show("drive", BK.drive.t + .5, BK.drive.t + BK.drive.d);
   fx.sonar.userData.echo.forEach((e, k) => { const ph = (Math.max(0, t - BK.sonar.t) * .8 + k * .07) % 1; e.position.x = 2 + ph * 58; const s = 1 + ph * 7; e.scale.set(s, s, s); e.material.opacity = (1 - ph) * .8 * fade(t, BK.sonar.t, BK.sonar.t + BK.sonar.d); });
   // underwater: the rover turns into the underwater vehicle, one change at a time, and stays that way
-  const wf = s => ease((t - s) / 2.4), W1 = wf(BK.w1.t), W2 = wf(BK.w2.t), W3 = wf(BK.w3.t);
+  const wf = (s, len = 1.6) => ease((t - s) / len), W1 = wf(BK.w1.t, 2.4), W2 = wf(BK.w2.t + 1.4), W3old = wf(BK.w3.t + .8, 1), W4 = wf(BK.w4.t + 1.2), W5 = wf(BK.w5.t + .8);
   const sz = (o, k) => { o.scale.copy(o.userData.base || (o.userData.base = o.scale.clone())).multiplyScalar(Math.max(.001, k)); if (k <= .01) o.visible = false; };
   for (const g of [...wheels.L, ...wheels.R]) { g.visible = true; sz(g, 1 - W1); }
   for (const g of thrusterGroups) { g.visible = true; sz(g, W1); }
-  for (const m of [...parts.ir, ...parts.cliff, ...sonarHeads]) sz(m, 1 - W2);
-  for (const m of parts.sonar12) sz(m, W2);
-  for (const m of [dvl, pressure, modem]) sz(m, W3);
-  hull.scale.copy(hull.userData.base).multiplyScalar(Math.max(.001, W3)); hull.visible = W3 > .01; hull.material.opacity = .28 * W3; hull.material.depthWrite = false;
-  for (const m of parts.antenna) sz(m, 1 - W3);
+  for (const m of [...parts.ir, ...parts.cliff]) sz(m, 1 - W2);
+  for (const m of sonarHeads) sz(m, 1 - W3old);
+  parts.sonar12.forEach((m, i) => sz(m, wf(BK.w3.t + 1.6 + i * .32, .45)));      // one after another, as the camera goes round
+  for (const m of [dvl, pressure]) sz(m, W4);
+  sz(modem, W5);
+  hull.scale.copy(hull.userData.base).multiplyScalar(Math.max(.001, W5)); hull.visible = W5 > .01; hull.material.opacity = .28 * W5; hull.material.depthWrite = false;
+  for (const m of parts.antenna) sz(m, 1 - W5);
   for (const p of props) p.rotation.x = t * 9;
   robot.position.y = 6 * W1;                                   // it floats
   water.style.opacity = String(W1);
-  fx.dvl.visible = W3 > .01; fx.dvl.position.copy(dvl.position);
-  fx.dvl.userData.rings.forEach((r, k) => { const ph = ((t - BK.w3.t) * .8 + k / 3 + 3) % 1; r.position.y = -1 - ph * 8; const s = 1.5 + ph * 4; r.scale.set(s, s, s); r.material.opacity = (1 - ph) * .8 * W3; });
+  fx.dvl.visible = W4 > .01; fx.dvl.position.copy(dvl.position);
+  fx.dvl.userData.rings.forEach((r, k) => { const ph = ((t - BK.w4.t) * .8 + k / 3 + 3) % 1; r.position.y = -1 - ph * 8; const s = 1.5 + ph * 4; r.scale.set(s, s, s); r.material.opacity = (1 - ph) * .8 * W4; });
   fx.imu.userData.rings.forEach((r, k) => { const ph = (Math.max(0, t - BK.imu.t) * .7 + k / 3) % 1; const s = 1 + ph * 8; r.scale.set(s, s, s); r.material.opacity = (1 - ph) * .7 * fade(t, BK.imu.t, BK.imu.t + BK.imu.d); });
   { const s = segAt(t), v = s ? s[2] : 0, w = s ? s[3] : 0;
     const wl = (v - w * R.track / 2) / R.wheelR, wr = (v + w * R.track / 2) / R.wheelR;
