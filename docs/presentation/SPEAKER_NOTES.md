@@ -214,11 +214,11 @@ The ablation answers the question the supervisor cares about most: which sensors
 
 ## 22. Conclusion
 
-Part five: the conclusion, then the demo video.
+Part five: what we take away, what comes next, and our references.
 
 <div dir="rtl" align="right">
 
-الجزء الأخير: اللي طلعنا بيه، وبعده فيديو الديمو.
+الجزء الخامس: اللي طلعنا بيه، والخطوات الجاية، والمراجع.
 
 </div>
 
@@ -242,7 +242,17 @@ Our references. The course comes first: Bräunl's Embedded Robotics, which the l
 
 </div>
 
-## 25. demo-video
+## 25. Demo
+
+Part six: the demo. Everything we described, running in the application: a cave mission, a sensor fault, the radio failing, driving from a phone and a controller, the report, then Mars and underwater.
+
+<div dir="rtl" align="right">
+
+الجزء السادس: الديمو. كل اللي شرحناه، شغال قدامكم في البرنامج: مهمة في الكهف، وسنسور بيبوظ، والراديو بيقطع، والسواقة من الموبايل والدراع، والتقرير، وبعدين المريخ وتحت المية.
+
+</div>
+
+## 26. demo-video
 
 The demo video: three minutes of the application running — a cave mission and its two maps, the motor loop, a sensor breaking, the radio failing and the rover coming home, driving from a phone and a game controller, a report, Mars, underwater and the Arabic interface.
 
@@ -252,7 +262,7 @@ The demo video: three minutes of the application running — a cave mission and 
 
 </div>
 
-## 26. Thank you
+## 27. Thank you
 
 Thank you for listening. We are happy to answer your questions.
 

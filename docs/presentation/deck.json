@@ -25,6 +25,7 @@
     "sec-conclusion",
     "conclusion",
     "references",
+    "sec-demo",
     "demo-video",
     "thanks"
   ],
@@ -46,8 +47,12 @@
       "start": "sec-results"
     },
     "s5": {
-      "description": "Conclusion, future work, references and the demo video.",
+      "description": "Conclusion, future work and references.",
       "start": "sec-conclusion"
+    },
+    "s6": {
+      "description": "The demo: the application running a full mission in all three worlds.",
+      "start": "sec-demo"
     }
   },
   "faces": {
